@@ -1,0 +1,447 @@
+<local:ThemedWindow x:Class="ProxyWhy.MainWindow"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:ProxyWhy"
+                    Title="Proxwhy"
+                    Icon="pack://application:,,,/Assets/AppIcon.ico"
+                    Height="780"
+                    Width="1100"
+                    MinHeight="560"
+                    MinWidth="860"
+                    WindowStartupLocation="CenterScreen"
+                    Background="{StaticResource Brush.BgBase}"
+                    FontFamily="{StaticResource Font.Body}"
+                    Foreground="{StaticResource Brush.TextPrimary}">
+    <local:ThemedWindow.InputBindings>
+        <KeyBinding Key="Enter" Command="{Binding CheckCommand}" />
+    </local:ThemedWindow.InputBindings>
+
+    <Border Background="{StaticResource Brush.BgBase}" CornerRadius="{StaticResource Radius.Card}" ClipToBounds="True">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <local:GlassBar Grid.Row="0" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="Proxwhy"
+                               Style="{StaticResource Text.Emphasis}"
+                               VerticalAlignment="Center"
+                               Margin="8,0,20,0" />
+
+                    <Grid Grid.Column="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <local:PillBorder Background="{StaticResource Brush.BgElevated}"
+                                          BorderBrush="{StaticResource Brush.Border}"
+                                          BorderThickness="1"
+                                          Height="40"
+                                          MaxWidth="640"
+                                          HorizontalAlignment="Stretch"
+                                          SnapsToDevicePixels="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <local:LucideIcon Kind="Globe"
+                                                  IconSize="20"
+                                                  Margin="16,0,0,0"
+                                                  VerticalAlignment="Center"
+                                                  IsHitTestVisible="False" />
+                                <Grid Grid.Column="1">
+                                    <TextBox Style="{StaticResource Input.Bare}"
+                                             Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}"
+                                             ToolTip="Paste a URL. If there is no scheme, https is assumed." />
+                                    <TextBlock Text="Paste a URL"
+                                               Style="{StaticResource Text.Caption}"
+                                               Margin="12,0,0,0"
+                                               VerticalAlignment="Center"
+                                               IsHitTestVisible="False"
+                                               Visibility="{Binding Url, Converter={StaticResource EmptyToVis}}" />
+                                </Grid>
+                            </Grid>
+                        </local:PillBorder>
+                        <local:AppButton Grid.Column="1"
+                                         Content="Check"
+                                         Variant="Primary"
+                                         Command="{Binding CheckCommand}"
+                                         Margin="12,0,0,0" />
+                        <local:AppIconButton Grid.Column="2"
+                                             x:Name="MoreButton"
+                                             Click="More_Click"
+                                             ToolTip="More"
+                                             Margin="8,0,0,0">
+                            <local:LucideIcon Kind="More"
+                                              IconSize="20"
+                                              Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            <local:AppIconButton.ContextMenu>
+                                <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                    <MenuItem Header="Refresh layers" Command="{Binding RefreshLayersCommand}">
+                                        <MenuItem.Icon>
+                                            <local:LucideIcon Kind="Refresh" IconSize="16" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Choose project folder" Command="{Binding BrowseCommand}">
+                                        <MenuItem.Icon>
+                                            <local:LucideIcon Kind="Folder" IconSize="16" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="View PAC file" Command="{Binding ViewPacCommand}">
+                                        <MenuItem.Icon>
+                                            <local:LucideIcon Kind="FileCode" IconSize="16" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator />
+                                    <MenuItem Header="Copy report" Command="{Binding CopyReportCommand}">
+                                        <MenuItem.Icon>
+                                            <local:LucideIcon Kind="Copy" IconSize="16" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Save report" Command="{Binding SaveReportCommand}">
+                                        <MenuItem.Icon>
+                                            <local:LucideIcon Kind="Download" IconSize="16" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator />
+                                    <MenuItem Header="Mask credentials in reports"
+                                              IsCheckable="True"
+                                              IsChecked="{Binding MaskCredentials, Mode=TwoWay}">
+                                        <MenuItem.Icon>
+                                            <local:LucideIcon Kind="Shield" IconSize="16" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </local:AppIconButton.ContextMenu>
+                        </local:AppIconButton>
+                    </Grid>
+
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                Margin="16,0,0,0">
+                        <local:AppIconButton Style="{StaticResource Button.WindowGhost}"
+                                             Command="{x:Static SystemCommands.MinimizeWindowCommand}"
+                                             CommandTarget="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                                             ToolTip="Minimize">
+                            <local:LucideIcon Kind="Minimize" IconSize="20" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </local:AppIconButton>
+                        <local:AppIconButton x:Name="MaximizeButton"
+                                             Style="{StaticResource Button.WindowGhost}"
+                                             Click="Maximize_Click"
+                                             ToolTip="Maximize"
+                                             Margin="4,0,0,0">
+                            <local:LucideIcon Kind="Maximize" IconSize="20" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </local:AppIconButton>
+                        <local:AppIconButton x:Name="RestoreButton"
+                                             Style="{StaticResource Button.WindowGhost}"
+                                             Click="Maximize_Click"
+                                             ToolTip="Restore"
+                                             Margin="4,0,0,0"
+                                             Visibility="Collapsed">
+                            <local:LucideIcon Kind="Restore" IconSize="20" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </local:AppIconButton>
+                        <local:AppIconButton Style="{StaticResource Button.WindowClose}"
+                                             Command="{x:Static SystemCommands.CloseWindowCommand}"
+                                             CommandTarget="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                                             ToolTip="Close"
+                                             Margin="4,0,0,0">
+                            <local:LucideIcon Kind="Close" IconSize="20" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </local:AppIconButton>
+                    </StackPanel>
+                </Grid>
+            </local:GlassBar>
+
+            <ProgressBar Grid.Row="1"
+                         IsIndeterminate="True"
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+
+            <Grid Grid.Row="2" Margin="24,20,24,24">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0">
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Caption}" />
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,8,0,0"
+                                Visibility="{Binding HasFolder, Converter={StaticResource BoolToVis}}">
+                        <local:LucideIcon Kind="Folder" IconSize="16" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding ProjectDirectory}"
+                                   Style="{StaticResource Text.Caption}"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+
+                <local:PillBorder Grid.Row="1"
+                                  Background="{StaticResource Brush.BgElevated}"
+                                  Padding="4"
+                                  Margin="0,16,0,0"
+                                  HorizontalAlignment="Left"
+                                  Height="44">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Content="This PC"
+                                     Style="{StaticResource Nav.Segment}"
+                                     GroupName="MainNav"
+                                     Command="{Binding SelectTabCommand}"
+                                     CommandParameter="0"
+                                     IsChecked="{Binding SelectedTab, Converter={StaticResource IntEquals}, ConverterParameter=0, Mode=TwoWay}" />
+                        <RadioButton Content="Verdicts"
+                                     Style="{StaticResource Nav.Segment}"
+                                     GroupName="MainNav"
+                                     Command="{Binding SelectTabCommand}"
+                                     CommandParameter="1"
+                                     IsChecked="{Binding SelectedTab, Converter={StaticResource IntEquals}, ConverterParameter=1, Mode=TwoWay}" />
+                        <RadioButton Content="Conflicts"
+                                     Style="{StaticResource Nav.Segment}"
+                                     GroupName="MainNav"
+                                     Command="{Binding SelectTabCommand}"
+                                     CommandParameter="2"
+                                     IsChecked="{Binding SelectedTab, Converter={StaticResource IntEquals}, ConverterParameter=2, Mode=TwoWay}" />
+                    </StackPanel>
+                </local:PillBorder>
+
+                <Grid Grid.Row="2" Margin="0,20,0,0">
+                    <ScrollViewer Visibility="{Binding SelectedTab, Converter={StaticResource IntEquals}, ConverterParameter=0}"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="WinINET / Windows Settings" Style="{StaticResource Text.Section}" />
+                            <TextBlock Text="{Binding WinInetSource}" Style="{StaticResource Text.Caption}" Margin="0,0,0,12" />
+                            <ItemsControl ItemsSource="{Binding WinInetFields}" ItemTemplate="{StaticResource Field.Row}" />
+
+                            <TextBlock Text="WinHTTP machine proxy" Style="{StaticResource Text.Section}" Margin="0,32,0,16" />
+                            <TextBlock Text="{Binding WinHttpSource}" Style="{StaticResource Text.Caption}" Margin="0,0,0,12" />
+                            <ItemsControl ItemsSource="{Binding WinHttpFields}" ItemTemplate="{StaticResource Field.Row}" />
+
+                            <TextBlock Text="Environment variables" Style="{StaticResource Text.Section}" Margin="0,32,0,8" />
+                            <TextBlock Text="Windows treats the upper- and lower-case names as the same variable."
+                                       Style="{StaticResource Text.Caption}"
+                                       Margin="0,0,0,12" />
+                            <ItemsControl ItemsSource="{Binding EnvironmentRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Row.List}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="160" />
+                                                    <ColumnDefinition Width="88" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="2*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontFamily="{StaticResource Font.Title}"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Scope}"
+                                                           Style="{StaticResource Text.Caption}"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="2"
+                                                           Text="{Binding Value}"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,0,16,0">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsSet}" Value="False">
+                                                                    <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock Grid.Column="3"
+                                                           Text="{Binding Location}"
+                                                           Style="{StaticResource Text.Caption}"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Grid Visibility="{Binding SelectedTab, Converter={StaticResource IntEquals}, ConverterParameter=1}">
+                        <StackPanel Style="{StaticResource Empty.Host}"
+                                    Visibility="{Binding ShowVerdictEmpty, Converter={StaticResource BoolToVis}}">
+                            <local:LucideIcon Kind="Inbox" IconSize="20" HorizontalAlignment="Center" Margin="0,0,0,12" />
+                            <TextBlock Text="Paste a URL and check how each program would reach it."
+                                       Style="{StaticResource Text.Secondary}"
+                                       TextAlignment="Center" />
+                        </StackPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                      Visibility="{Binding ShowVerdictEmpty, Converter={StaticResource InverseBoolToVis}}">
+                            <ItemsControl ItemsSource="{Binding Decisions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,0,4" Cursor="Hand" MouseLeftButtonUp="Decision_Click">
+                                            <Border.Style>
+                                                <Style TargetType="Border" BasedOn="{StaticResource Row.List}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                                            <Setter Property="Background" Value="{StaticResource Brush.BgElevated}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <StackPanel>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="180" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="2*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Program}"
+                                                               FontFamily="{StaticResource Font.Title}"
+                                                               VerticalAlignment="Center" />
+                                                    <local:PillBorder Grid.Column="1"
+                                                                      Style="{StaticResource Chip}"
+                                                                      Background="{Binding Verdict, Converter={StaticResource VerdictFill}}"
+                                                                      Margin="8,0">
+                                                        <TextBlock Text="{Binding Verdict}"
+                                                                   FontSize="13"
+                                                                   FontFamily="{StaticResource Font.Title}"
+                                                                   Foreground="{Binding Verdict, Converter={StaticResource VerdictBrush}}" />
+                                                    </local:PillBorder>
+                                                    <TextBlock Grid.Column="2"
+                                                               Text="{Binding ProxyUsed}"
+                                                               VerticalAlignment="Center"
+                                                               Margin="12,0" />
+                                                    <TextBlock Grid.Column="3"
+                                                               Text="{Binding DecidedBy}"
+                                                               Style="{StaticResource Text.Caption}"
+                                                               VerticalAlignment="Center" />
+                                                    <local:LucideIcon Grid.Column="4" Kind="ChevronDown" IconSize="16" VerticalAlignment="Center">
+                                                        <local:LucideIcon.Style>
+                                                            <Style TargetType="local:LucideIcon" BasedOn="{StaticResource {x:Type local:LucideIcon}}">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                                                        <Setter Property="LayoutTransform">
+                                                                            <Setter.Value>
+                                                                                <RotateTransform Angle="180" />
+                                                                            </Setter.Value>
+                                                                        </Setter>
+                                                                        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </local:LucideIcon.Style>
+                                                    </local:LucideIcon>
+                                                </Grid>
+                                                <StackPanel Margin="0,12,0,4" Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="{Binding Explanation}" Style="{StaticResource Text.Body}" />
+                                                    <TextBlock Text="{Binding Notes}"
+                                                               Style="{StaticResource Text.Caption}"
+                                                               Margin="0,8,0,0"
+                                                               Visibility="{Binding Notes, Converter={StaticResource NotEmptyToVis}}" />
+                                                    <StackPanel Orientation="Horizontal" Margin="0,12,0,8">
+                                                        <local:AppButton Content="Test connection"
+                                                                         Variant="Ghost"
+                                                                         Height="36"
+                                                                         Command="{Binding TestConnectionCommand}" />
+                                                        <TextBlock Text="{Binding TestResult}"
+                                                                   Style="{StaticResource Text.Caption}"
+                                                                   VerticalAlignment="Center"
+                                                                   Margin="12,0,0,0" />
+                                                    </StackPanel>
+                                                    <ItemsControl ItemsSource="{Binding Fixes}" ItemTemplate="{StaticResource Fix.Row}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <ScrollViewer Visibility="{Binding SelectedTab, Converter={StaticResource IntEquals}, ConverterParameter=2}"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="Conflicts" Style="{StaticResource Text.Section}" />
+                            <StackPanel Visibility="{Binding ShowConflictEmpty, Converter={StaticResource BoolToVis}}" Margin="0,8,0,24">
+                                <local:LucideIcon Kind="Inbox" IconSize="20" Margin="0,0,0,8" />
+                                <TextBlock Text="{Binding ConflictEmptyText}" Style="{StaticResource Text.Secondary}" />
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Conflicts}" Visibility="{Binding HasConflicts, Converter={StaticResource BoolToVis}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,0,0,24">
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                                <local:LucideIcon Kind="Alert"
+                                                                  IconSize="16"
+                                                                  Foreground="{StaticResource Brush.Danger}"
+                                                                  VerticalAlignment="Top"
+                                                                  Margin="0,2,8,0" />
+                                                <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Body}" />
+                                            </StackPanel>
+                                            <ItemsControl ItemsSource="{Binding Fixes}" ItemTemplate="{StaticResource Fix.Row}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="Proxy reachability" Style="{StaticResource Text.Section}" Margin="0,8,0,16" />
+                            <StackPanel Visibility="{Binding ShowReachabilityEmpty, Converter={StaticResource BoolToVis}}">
+                                <local:LucideIcon Kind="Wifi" IconSize="20" Margin="0,0,0,8" />
+                                <TextBlock Text="{Binding ReachabilityEmptyText}" Style="{StaticResource Text.Secondary}" />
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Reachability}" Visibility="{Binding HasReachability, Converter={StaticResource BoolToVis}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Row.List}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <local:LucideIcon IconSize="16" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                    <local:LucideIcon.Style>
+                                                        <Style TargetType="local:LucideIcon" BasedOn="{StaticResource {x:Type local:LucideIcon}}">
+                                                            <Setter Property="Kind" Value="WifiOff" />
+                                                            <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsReachable}" Value="True">
+                                                                    <Setter Property="Kind" Value="Wifi" />
+                                                                    <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </local:LucideIcon.Style>
+                                                </local:LucideIcon>
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding HostPort}"
+                                                           FontFamily="{StaticResource Font.Title}"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="2"
+                                                           Text="{Binding Detail}"
+                                                           Style="{StaticResource Text.Caption}"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</local:ThemedWindow>
