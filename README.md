@@ -16,6 +16,8 @@
   <a href="#build">Build</a>
   ·
   <a href="#license">License</a>
+    ·
+  <a href="#disclaimer">Disclaimer</a>
 </p>
 
 ---
