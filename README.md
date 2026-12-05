@@ -145,3 +145,5 @@ You are solely responsible for verifying proxy behavior on your own machines, fo
 To the maximum extent permitted by applicable law, the publisher, author(s), and contributors shall have **no liability** whatsoever arising out of or related to this software or its use (or inability to use it), whether based in contract, tort (including negligence), strict liability, or any other legal theory—even if advised of the possibility of such damages.
 
 If you do not agree to this disclaimer, do not use the software.
+
+To view the licenses of the icons used in this project, [please click here](https://github.com/m1ixu/Proxywhy/blob/main/LUCIDE-LICENSE.md).
